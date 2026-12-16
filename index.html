@@ -405,6 +405,10 @@
       }
 
       function onCardClick(source, index, card) {
+        if (source.type === "foundation") {
+          if (selected) moveToFoundation(source.suitIndex);
+          return;
+        }
         if (!card.faceUp) {
           if (source.type === "tableau" && index === tableau[source.columnIndex].length - 1) {
             card.faceUp = true;
