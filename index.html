@@ -4,19 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f0e5">
-  <title>Ma petite épicerie</title>
+  <title>Le petit magasin — Jeu de gestion</title>
   <style>
     :root {
       color-scheme: light;
       --ink: #20352d;
-      --muted: #74837b;
+      --muted: #718078;
       --green: #2f7654;
       --green-dark: #20583d;
       --cream: #f5f0e5;
       --paper: #fffdf8;
-      --line: #e7e1d5;
-      --orange: #e99b4b;
-      --red: #b94d42;
+      --line: #e6dfd2;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
@@ -27,234 +25,194 @@
       min-height: 100vh;
       margin: 0;
       color: var(--ink);
-      background:
-        radial-gradient(ellipse at 85% 0, #e8dfc7 0, transparent 40%),
-        var(--cream);
+      background: radial-gradient(ellipse at 82% 0, #e6ddc6, transparent 38%), var(--cream);
     }
 
     button { font: inherit; }
-
-    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 30px 24px 48px; }
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 24px 20px 34px; }
 
     header {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    .brand {
-      display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
-    .brand-icon {
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
       display: grid;
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       place-items: center;
-      border-radius: 16px;
+      border-radius: 14px;
       background: #dcebd9;
-      font-size: 27px;
+      font-size: 25px;
     }
 
     .eyebrow {
-      margin: 0 0 4px;
+      margin: 0 0 3px;
       color: var(--green);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: .16em;
       text-transform: uppercase;
     }
 
-    h1 { margin: 0; font-size: clamp(27px, 4vw, 38px); letter-spacing: -.04em; }
-    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.04em; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
 
-    .reset {
-      padding: 10px 14px;
+    .reset, .day-button {
       border: 1px solid var(--line);
       border-radius: 10px;
       color: var(--ink);
       background: var(--paper);
       cursor: pointer;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 750;
     }
 
+    .reset { padding: 9px 12px; }
     .reset:hover { border-color: #9cad9d; }
 
-    .dashboard {
+    .hud {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 9px;
+      margin-bottom: 11px;
     }
 
     .metric {
-      padding: 15px 17px;
+      padding: 9px 13px;
       border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fffdf8d9;
-      box-shadow: 0 3px 10px #33472c08;
+      border-radius: 11px;
+      background: #fffdf8e8;
     }
 
-    .metric span { display: block; color: var(--muted); font-size: 12px; }
-    .metric strong { display: block; margin-top: 5px; font-size: 23px; letter-spacing: -.03em; }
+    .metric span { display: block; color: var(--muted); font-size: 10px; }
+    .metric strong { display: block; margin-top: 2px; font-size: 17px; }
     .metric.cash strong { color: var(--green-dark); }
-    .metric .negative { color: var(--red); }
+    .metric .negative { color: #b94d42; }
 
-    .notice {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 22px;
-      padding: 16px 18px;
-      border: 1px solid #d6e5d6;
-      border-radius: 14px;
-      background: #eaf3e8;
-    }
-
-    .notice-text strong { display: block; margin-bottom: 3px; font-size: 14px; }
-    .notice-text p { margin: 0; color: #53685b; font-size: 13px; line-height: 1.45; }
-
-    .primary, .continue {
-      flex: 0 0 auto;
-      padding: 12px 17px;
+    .day-button {
+      padding: 0 15px;
       border: 0;
-      border-radius: 10px;
       color: white;
       background: var(--green);
-      box-shadow: 0 3px 8px #20583d24;
+    }
+
+    .day-button:hover:not(:disabled) { background: var(--green-dark); }
+    .day-button:disabled { opacity: .58; cursor: not-allowed; }
+
+    .game-frame {
+      overflow: hidden;
+      border: 1px solid #d6cdbb;
+      border-radius: 16px;
+      background: #d7ddc7;
+      box-shadow: 0 8px 26px #473c2514;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 900 / 560;
+      touch-action: none;
+    }
+
+    .below {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin-top: 11px;
+    }
+
+    .status {
+      min-height: 42px;
+      padding: 11px 14px;
+      border: 1px solid #d8e5d5;
+      border-radius: 11px;
+      color: #355643;
+      background: #edf4e9;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .mobile-controls {
+      display: none;
+      grid-template: repeat(2, 42px) / repeat(3, 46px);
+      gap: 4px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .move, .action {
+      border: 1px solid #c9d2c3;
+      color: var(--ink);
+      background: #fffdf4;
+      box-shadow: 0 2px 4px #20352d12;
       cursor: pointer;
-      font-size: 13px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .move { width: 42px; height: 38px; border-radius: 10px; font-size: 17px; }
+    .move.up { grid-column: 2; grid-row: 1; }
+    .move.left { grid-column: 1; grid-row: 2; }
+    .move.down { grid-column: 2; grid-row: 2; }
+    .move.right { grid-column: 3; grid-row: 2; }
+    .action {
+      min-width: 72px;
+      height: 38px;
+      margin-left: 5px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 800;
     }
 
-    .primary:hover, .continue:hover { background: var(--green-dark); }
-    .primary:disabled { opacity: .48; cursor: not-allowed; }
-
-    .section-heading {
+    .instructions {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 14px;
-      margin: 0 2px 12px;
+      flex-wrap: wrap;
+      gap: 8px 17px;
+      margin: 11px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
     }
 
-    h2 { margin: 0; font-size: 20px; letter-spacing: -.025em; }
-    .section-heading span { color: var(--muted); font-size: 12px; }
-
-    .products {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 13px;
-    }
-
-    .product {
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: var(--paper);
-      box-shadow: 0 4px 14px #33472c08;
-    }
-
-    .product-top { display: flex; align-items: center; gap: 12px; }
-    .product-icon {
-      display: grid;
-      width: 48px;
-      height: 48px;
-      flex: 0 0 48px;
-      place-items: center;
-      border-radius: 13px;
-      background: #f4f0e7;
-      font-size: 27px;
-    }
-
-    .product h3 { margin: 0; font-size: 15px; }
-    .product-type { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
-
-    .stock-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 15px 0 13px;
-      padding: 10px 0;
-      border-top: 1px solid #f0ece4;
-      border-bottom: 1px solid #f0ece4;
-    }
-
-    .stock-count { color: var(--muted); font-size: 12px; }
-    .stock-count strong { margin-right: 3px; color: var(--ink); font-size: 18px; }
-    .price { color: var(--green-dark); font-size: 17px; font-weight: 800; }
-    .price small { color: var(--muted); font-size: 11px; font-weight: 500; }
-
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .control-group { min-width: 0; }
-    .control-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 10px; }
-    .button-pair { display: flex; gap: 5px; }
-
-    .mini {
-      min-height: 34px;
-      padding: 6px 9px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--ink);
-      background: #fff;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .mini:hover:not(:disabled) { border-color: #9cad9d; background: #f5f8f2; }
-    .mini:disabled { opacity: .45; cursor: not-allowed; }
-    .restock { color: var(--green-dark); }
-    .cost { margin: 7px 0 0; color: var(--muted); font-size: 10px; }
-
+    .instructions strong { color: var(--ink); }
     .report {
       display: none;
-      margin-top: 20px;
-      padding: 19px;
-      border: 1px solid #e8d5b6;
-      border-radius: 15px;
-      background: #fff5e3;
+      margin-top: 12px;
+      padding: 13px 15px;
+      border: 1px solid #ead8b9;
+      border-radius: 11px;
+      background: #fff6e6;
+      color: #665c4e;
+      font-size: 12px;
+      line-height: 1.5;
     }
-
     .report.visible { display: block; }
-    .report h2 { margin-bottom: 5px; }
-    .report-summary { margin: 0 0 13px; color: #665c4e; font-size: 13px; line-height: 1.5; }
-    .report-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-    .report-chip { padding: 7px 10px; border: 1px solid #eddfc7; border-radius: 999px; background: #fffaf0; font-size: 12px; }
-    .report-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-    .net { font-weight: 800; }
-    .net.negative { color: var(--red); }
-    .end-state { display: none; margin-top: 13px; color: #62543b; font-size: 13px; font-weight: 700; }
-    .end-state.visible { display: block; }
 
-    footer { margin-top: 22px; color: var(--muted); text-align: center; font-size: 11px; }
-
-    @media (max-width: 760px) {
-      .shell { padding: 22px 15px 36px; }
-      .products { grid-template-columns: repeat(2, 1fr); }
-      .dashboard { gap: 8px; }
-      .metric { padding: 12px; }
-      .metric strong { font-size: 19px; }
+    @media (max-width: 700px) {
+      .shell { padding: 17px 12px 25px; }
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      .day-button { min-height: 41px; grid-column: 1 / -1; }
+      .below { grid-template-columns: 1fr auto; gap: 7px; }
+      .mobile-controls { display: grid; }
+      .status { font-size: 11px; }
+      .instructions { gap: 6px 12px; }
     }
 
-    @media (max-width: 520px) {
-      header { align-items: center; }
-      .brand { gap: 10px; }
-      .brand-icon { width: 43px; height: 43px; border-radius: 13px; font-size: 23px; }
-      .subtitle { max-width: 215px; font-size: 12px; }
-      .reset { padding: 9px 10px; font-size: 11px; }
-      .dashboard { grid-template-columns: repeat(2, 1fr); }
-      .notice { align-items: stretch; flex-direction: column; gap: 12px; }
-      .primary, .continue { width: 100%; }
-      .products { grid-template-columns: 1fr; }
-      .product { padding: 14px; }
-      .report-footer { align-items: stretch; flex-direction: column; }
+    @media (max-width: 420px) {
+      .subtitle { max-width: 225px; font-size: 11px; }
+      .logo { width: 42px; height: 42px; }
+      .reset { padding: 8px; font-size: 11px; }
+      .metric { padding: 8px 10px; }
+      .metric strong { font-size: 15px; }
+      .below { grid-template-columns: 1fr; }
+      .mobile-controls { justify-self: center; }
+      .action { margin-left: 10px; }
     }
   </style>
 </head>
@@ -262,237 +220,498 @@
   <main class="shell">
     <header>
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🛒</div>
+        <div class="logo" aria-hidden="true">🛒</div>
         <div>
           <p class="eyebrow">Jeu de gestion · 7 jours</p>
-          <h1>Ma petite épicerie</h1>
-          <p class="subtitle">Approvisionne ton magasin et sers les produits essentiels du quartier.</p>
+          <h1>Le petit magasin</h1>
+          <p class="subtitle">Déplace ton personnage et fais tourner l’épicerie du quartier.</p>
         </div>
       </div>
       <button class="reset" id="reset" type="button">Recommencer</button>
     </header>
 
-    <section class="dashboard" aria-label="État du magasin">
+    <section class="hud" aria-label="État du magasin">
       <div class="metric"><span>Jour</span><strong id="day">1 / 7</strong></div>
       <div class="metric cash"><span>Trésorerie</span><strong id="cash">250,00 €</strong></div>
-      <div class="metric"><span>Clients servis</span><strong id="customers">0</strong></div>
-      <div class="metric"><span>Bénéfice net cumulé</span><strong id="profit">0,00 €</strong></div>
+      <div class="metric"><span>Clients servis</span><strong id="served">0</strong></div>
+      <div class="metric"><span>Résultat</span><strong id="profit">0,00 €</strong></div>
+      <button class="day-button" id="day-action" type="button">Terminer la journée</button>
     </section>
 
-    <section class="notice" aria-live="polite">
-      <div class="notice-text">
-        <strong id="notice-title">Le magasin ouvre bientôt !</strong>
-        <p id="notice-copy">Réapprovisionne les rayons et ajuste tes prix. Les achats de stock sont payés immédiatement.</p>
-      </div>
-      <button class="primary" id="close-day" type="button">Ouvrir le magasin</button>
-    </section>
-
-    <div class="section-heading">
-      <h2>Rayons essentiels</h2>
-      <span>Les prix sont à l’unité</span>
+    <div class="game-frame">
+      <canvas id="game" width="900" height="560" aria-label="Vue du magasin. Déplace-toi avec les flèches ou ZQSD et appuie sur E près d’un rayon ou de la caisse."></canvas>
     </div>
-    <section class="products" id="products" aria-label="Produits du magasin"></section>
 
-    <section class="report" id="report" aria-live="polite"></section>
-    <footer>Gère tes stocks, propose des prix justes et garde ton épicerie à flot.</footer>
+    <div class="below">
+      <div class="status" id="status" role="status" aria-live="polite">Bienvenue ! Approche-toi d’un rayon et appuie sur E pour commander 5 produits.</div>
+      <div class="mobile-controls" aria-label="Commandes tactiles">
+        <button class="move up" data-direction="up" type="button" aria-label="Aller en haut">▲</button>
+        <button class="move left" data-direction="left" type="button" aria-label="Aller à gauche">◀</button>
+        <button class="move down" data-direction="down" type="button" aria-label="Aller en bas">▼</button>
+        <button class="move right" data-direction="right" type="button" aria-label="Aller à droite">▶</button>
+        <button class="action" id="touch-action" type="button">Action E</button>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <span><strong>Flèches / ZQSD</strong> : déplacer le personnage</span>
+      <span><strong>E</strong> : réapprovisionner un rayon ou encaisser un client</span>
+      <span><strong>Mobile</strong> : utilise les boutons de déplacement</span>
+    </div>
+    <div class="report" id="report" aria-live="polite"></div>
   </main>
 
   <script>
     (() => {
-      const startingProducts = [
-        { id: "bread", name: "Pain", type: "Boulangerie", icon: "🥖", cost: 90, price: 150, stock: 12, demand: 0.55 },
-        { id: "milk", name: "Lait", type: "Produits frais", icon: "🥛", cost: 120, price: 190, stock: 12, demand: 0.48 },
-        { id: "rice", name: "Riz", type: "Épicerie sèche", icon: "🍚", cost: 160, price: 250, stock: 10, demand: 0.31 },
-        { id: "eggs", name: "Œufs", type: "Produits frais", icon: "🥚", cost: 230, price: 350, stock: 8, demand: 0.32 },
-        { id: "pasta", name: "Pâtes", type: "Épicerie sèche", icon: "🍝", cost: 85, price: 150, stock: 12, demand: 0.43 },
-        { id: "water", name: "Eau", type: "Boissons", icon: "💧", cost: 35, price: 90, stock: 16, demand: 0.52 },
-        { id: "apples", name: "Pommes", type: "Fruits", icon: "🍎", cost: 120, price: 200, stock: 10, demand: 0.38 }
-      ];
-      const initialCash = 25000;
-      const dailyCosts = 2500;
-      let products, cash, day, customersServed, totalProfit, phase, lastReport;
-      const productsEl = document.querySelector("#products");
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const statusEl = document.querySelector("#status");
       const reportEl = document.querySelector("#report");
+      const dayButton = document.querySelector("#day-action");
+      const tileProducts = [
+        { name: "Pain", icon: "🥖", color: "#dbb16d", price: 150, cost: 90, stock: 10, x: 245, y: 170 },
+        { name: "Lait", icon: "🥛", color: "#b8d8e5", price: 190, cost: 120, stock: 10, x: 430, y: 170 },
+        { name: "Riz", icon: "🍚", color: "#e5d7a8", price: 250, cost: 160, stock: 8, x: 615, y: 170 },
+        { name: "Œufs", icon: "🥚", color: "#ead9b5", price: 350, cost: 230, stock: 8, x: 245, y: 335 },
+        { name: "Pâtes", icon: "🍝", color: "#e8c773", price: 150, cost: 85, stock: 10, x: 430, y: 335 },
+        { name: "Eau", icon: "💧", color: "#a9d8e5", price: 90, cost: 35, stock: 12, x: 615, y: 335 },
+        { name: "Pommes", icon: "🍎", color: "#d9a16d", price: 200, cost: 120, stock: 8, x: 785, y: 335 }
+      ];
+      const shelves = tileProducts.map((product, index) => ({
+        ...product, id: index, width: 120, height: 58
+      }));
+      const obstacles = [
+        { x: 48, y: 62, w: 155, h: 84 },
+        { x: 690, y: 62, w: 165, h: 84 },
+        ...shelves.map(shelf => ({ x: shelf.x - 60, y: shelf.y - 27, w: shelf.width, h: shelf.height }))
+      ];
+      const keys = new Set();
+      const player = { x: 455, y: 493, radius: 13, speed: 220 };
+      let cash, day, served, totalProfit, dailySales, dailyServed, customers, phase;
+      let lastTime = 0, lastSpawn = 0, toastTimer = 0, lastInteraction = 0;
+      let nearbyAction = null;
 
       const money = cents => (cents / 100).toLocaleString("fr-FR", {
         style: "currency", currency: "EUR"
       });
 
-      function resetGame() {
-        products = startingProducts.map(product => ({ ...product }));
-        cash = initialCash;
-        day = 1;
-        customersServed = 0;
-        totalProfit = 0;
-        phase = "shopping";
-        lastReport = null;
-        reportEl.classList.remove("visible");
-        render();
-        setNotice("Le magasin ouvre bientôt !", "Réapprovisionne les rayons et ajuste tes prix. Les achats de stock sont payés immédiatement.");
-        setButton("Ouvrir le magasin", true);
+      function setStatus(message) {
+        statusEl.textContent = message;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          if (phase === "open") statusEl.textContent = "Les clients arrivent ! Réapprovisionne les rayons en rupture et encaisse à la caisse.";
+        }, 5000);
       }
 
-      function setNotice(title, copy) {
-        document.querySelector("#notice-title").textContent = title;
-        document.querySelector("#notice-copy").textContent = copy;
-      }
-
-      function setButton(label, enabled) {
-        const button = document.querySelector("#close-day");
-        button.textContent = label;
-        button.disabled = !enabled;
-      }
-
-      function changePrice(id, difference) {
-        if (phase !== "shopping") return;
-        const product = products.find(item => item.id === id);
-        product.price = Math.max(product.cost + 10, product.price + difference);
-        render();
-      }
-
-      function restock(id, quantity) {
-        if (phase !== "shopping") return;
-        const product = products.find(item => item.id === id);
-        const totalCost = product.cost * quantity;
-        if (cash < totalCost) {
-          setNotice("Pas assez de trésorerie", `Il te faut ${money(totalCost)} pour commander ${quantity} unité(s) de ${product.name}.`);
-          return;
-        }
-        cash -= totalCost;
-        product.stock += quantity;
-        render();
-        setNotice("Commande reçue !", `${quantity} unité(s) de ${product.name} ajoutée(s) au rayon pour ${money(totalCost)}.`);
-      }
-
-      function openStore() {
-        if (phase !== "shopping") return;
-        phase = "report";
-        const shoppers = 24 + Math.floor(Math.random() * 17);
-        let salesTotal = 0;
-        let grossMargin = 0;
-        let unitsSold = 0;
-        const sales = [];
-
-        products.forEach(product => {
-          const priceFactor = Math.max(0.35, Math.min(1.25, product.price / startingProducts.find(item => item.id === product.id).price));
-          const demand = Math.max(0, Math.round(shoppers * product.demand * (1.55 - priceFactor) * (0.72 + Math.random() * 0.56)));
-          const sold = Math.min(product.stock, demand);
-          product.stock -= sold;
-          const revenue = sold * product.price;
-          const margin = sold * (product.price - product.cost);
-          salesTotal += revenue;
-          grossMargin += margin;
-          unitsSold += sold;
-          if (sold > 0) sales.push({ name: product.name, icon: product.icon, sold });
-        });
-
-        cash += salesTotal - dailyCosts;
-        const net = grossMargin - dailyCosts;
-        totalProfit += net;
-        customersServed += shoppers;
-        lastReport = { shoppers, unitsSold, salesTotal, grossMargin, net, sales };
-
-        if (cash <= 0) {
-          phase = "finished";
-          setNotice("L’épicerie est en difficulté", "Ta trésorerie est épuisée. Recommence et surveille tes achats et tes prix.");
-          setButton("Partie terminée", false);
-        } else if (day === 7) {
-          phase = "finished";
-          setNotice("Fin de la semaine !", `Tu as servi ${customersServed} clients. ${totalProfit >= 0 ? "Belle semaine de commerce !" : "Essaie de mieux équilibrer tes dépenses."}`);
-          setButton("Semaine terminée", false);
-        } else {
-          setNotice(`Jour ${day} terminé`, "Consulte ton bilan, puis prépare les rayons pour le lendemain.");
-          setButton("Préparer le jour suivant", true);
-        }
-
-        render();
-        renderReport();
-      }
-
-      function nextDay() {
-        if (phase !== "report") return;
-        day++;
-        phase = "shopping";
-        reportEl.classList.remove("visible");
-        render();
-        setNotice(`Jour ${day} : ouverture des rayons`, "Pense à commander avant d’accueillir les clients. Les charges du magasin sont de 25,00 € par jour.");
-        setButton("Ouvrir le magasin", true);
-      }
-
-      function render() {
+      function updateHud() {
         document.querySelector("#day").textContent = `${day} / 7`;
         document.querySelector("#cash").textContent = money(cash);
-        document.querySelector("#customers").textContent = String(customersServed);
+        document.querySelector("#served").textContent = String(served);
         const profitEl = document.querySelector("#profit");
         profitEl.textContent = money(totalProfit);
         profitEl.classList.toggle("negative", totalProfit < 0);
+        dayButton.textContent = phase === "open" ? "Terminer la journée" :
+          phase === "closed" ? `Ouvrir le jour ${day}` :
+          phase === "won" ? "Semaine terminée" : "Partie terminée";
+        dayButton.disabled = phase === "won" || phase === "lost";
+      }
 
-        productsEl.replaceChildren();
-        products.forEach(product => {
-          const card = document.createElement("article");
-          card.className = "product";
-          const disabled = phase !== "shopping";
-          card.innerHTML = `
-            <div class="product-top">
-              <div class="product-icon" aria-hidden="true">${product.icon}</div>
-              <div><h3>${product.name}</h3><p class="product-type">${product.type} · achat ${money(product.cost)}</p></div>
-            </div>
-            <div class="stock-row">
-              <span class="stock-count"><strong>${product.stock}</strong> en rayon</span>
-              <span class="price">${money(product.price)} <small>/ unité</small></span>
-            </div>
-            <div class="controls">
-              <div class="control-group">
-                <span class="control-label">Prix de vente</span>
-                <div class="button-pair">
-                  <button class="mini price-down" type="button" aria-label="Baisser le prix de ${product.name}" ${disabled || product.price <= product.cost + 10 ? "disabled" : ""}>− 0,10 €</button>
-                  <button class="mini price-up" type="button" aria-label="Augmenter le prix de ${product.name}" ${disabled ? "disabled" : ""}>+ 0,10 €</button>
-                </div>
-              </div>
-              <div class="control-group">
-                <span class="control-label">Commander du stock</span>
-                <div class="button-pair">
-                  <button class="mini restock" type="button" ${disabled ? "disabled" : ""}>+ 1</button>
-                  <button class="mini restock" type="button" ${disabled ? "disabled" : ""}>+ 5</button>
-                </div>
-                <p class="cost">+1 coûte ${money(product.cost)} · +5 coûte ${money(product.cost * 5)}</p>
-              </div>
-            </div>`;
-          card.querySelector(".price-down").addEventListener("click", () => changePrice(product.id, -10));
-          card.querySelector(".price-up").addEventListener("click", () => changePrice(product.id, 10));
-          card.querySelectorAll(".restock").forEach((button, index) => {
-            button.addEventListener("click", () => restock(product.id, index === 0 ? 1 : 5));
-          });
-          productsEl.append(card);
+      function resetGame() {
+        shelves.forEach((shelf, index) => { shelf.stock = [10, 10, 8, 8, 10, 12, 8][index]; });
+        player.x = 455;
+        player.y = 493;
+        cash = 25000;
+        day = 1;
+        served = 0;
+        totalProfit = 0;
+        dailySales = 0;
+        dailyServed = 0;
+        customers = [];
+        phase = "open";
+        lastSpawn = performance.now() + 1800;
+        reportEl.classList.remove("visible");
+        reportEl.textContent = "";
+        setStatus("Bienvenue ! Approche-toi d’un rayon et appuie sur E pour commander 5 produits.");
+        updateHud();
+      }
+
+      function roundedRect(x, y, width, height, radius, fill, stroke) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      function drawStore() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#d9dfc9";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let y = 28; y < 548; y += 42) {
+          for (let x = 25; x < 890; x += 54) {
+            ctx.fillStyle = ((x / 54 + y / 42) % 2 < 1) ? "#e5e5d1" : "#e0e2ce";
+            ctx.fillRect(x, y, 52, 40);
+          }
+        }
+        ctx.fillStyle = "#526555";
+        ctx.fillRect(0, 0, 900, 28);
+        ctx.fillRect(0, 0, 25, 560);
+        ctx.fillRect(875, 0, 25, 560);
+        ctx.fillRect(0, 548, 900, 12);
+        ctx.fillStyle = "#fff8e4";
+        ctx.font = "700 13px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("ÉPICERIE DU QUARTIER", 450, 19);
+
+        drawStorage();
+        drawTill();
+        shelves.forEach(drawShelf);
+        drawEntrance();
+        customers.forEach(drawCustomer);
+        drawPlayer();
+        drawActionPrompt();
+      }
+
+      function drawStorage() {
+        roundedRect(48, 62, 155, 84, 9, "#a9b894", "#6f806c");
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#233b2d";
+        ctx.font = "800 11px system-ui";
+        ctx.fillText("RÉSERVE", 125, 81);
+        ctx.font = "23px system-ui";
+        ctx.fillText("📦", 125, 113);
+        ctx.font = "10px system-ui";
+        ctx.fillText("Approvisionnement", 125, 134);
+      }
+
+      function drawTill() {
+        roundedRect(690, 62, 165, 84, 9, "#9d7554", "#745337");
+        roundedRect(713, 82, 119, 39, 5, "#d4b28d");
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff8e4";
+        ctx.font = "800 11px system-ui";
+        ctx.fillText("CAISSE", 772, 76);
+        ctx.font = "20px system-ui";
+        ctx.fillText("💳", 772, 109);
+        ctx.font = "9px system-ui";
+        ctx.fillText("Appuie sur E pour encaisser", 772, 137);
+      }
+
+      function drawShelf(shelf) {
+        const x = shelf.x - 60, y = shelf.y - 27;
+        roundedRect(x, y, 120, 58, 8, "#75563c", "#4e3c2d");
+        roundedRect(x + 5, y + 5, 110, 31, 4, shelf.color);
+        ctx.textAlign = "center";
+        ctx.font = "22px system-ui";
+        ctx.fillText(shelf.icon, shelf.x, y + 29);
+        ctx.fillStyle = "#fff9ec";
+        ctx.font = "700 11px system-ui";
+        ctx.fillText(shelf.name, shelf.x, y + 51);
+        roundedRect(x + 42, y - 17, 36, 20, 6, shelf.stock > 0 ? "#fffaf0" : "#f4d5ca", shelf.stock > 0 ? "#c7b48c" : "#d49583");
+        ctx.fillStyle = shelf.stock > 0 ? "#36513c" : "#a84335";
+        ctx.font = "800 11px system-ui";
+        ctx.fillText(String(shelf.stock), shelf.x + 60, y - 3);
+      }
+
+      function drawEntrance() {
+        ctx.fillStyle = "#385d47";
+        ctx.fillRect(416, 548, 78, 12);
+        ctx.fillStyle = "#fff8e4";
+        ctx.font = "700 11px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("ENTRÉE", 455, 540);
+      }
+
+      function drawPlayer() {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.fillStyle = "#00000020";
+        ctx.beginPath();
+        ctx.ellipse(0, 11, 15, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#3873a7";
+        ctx.beginPath();
+        ctx.roundRect(-11, -2, 22, 23, 8);
+        ctx.fill();
+        ctx.fillStyle = "#e9b995";
+        ctx.beginPath();
+        ctx.arc(0, -9, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#49332a";
+        ctx.beginPath();
+        ctx.arc(0, -12, 10, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(3, -9, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCustomer(customer) {
+        ctx.save();
+        ctx.translate(customer.x, customer.y);
+        ctx.fillStyle = "#0000001c";
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 13, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = customer.color;
+        ctx.beginPath();
+        ctx.roundRect(-10, -1, 20, 21, 7);
+        ctx.fill();
+        ctx.fillStyle = "#efc29e";
+        ctx.beginPath();
+        ctx.arc(0, -8, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#40332b";
+        ctx.beginPath();
+        ctx.arc(0, -11, 9, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (customer.state === "waitingStock" || customer.state === "atTill") {
+          const label = customer.state === "atTill" ? "À encaisser" : "Rupture !";
+          ctx.font = "700 10px system-ui";
+          const width = ctx.measureText(label).width + 14;
+          roundedRect(customer.x - width / 2, customer.y - 39, width, 19, 7, "#fffaf0", "#d9cdb7");
+          ctx.fillStyle = "#34493a";
+          ctx.textAlign = "center";
+          ctx.fillText(label, customer.x, customer.y - 26);
+        }
+      }
+
+      function nearestAction() {
+        const tillDistance = Math.hypot(player.x - 772, player.y - 163);
+        if (tillDistance < 78) return { type: "till", distance: tillDistance };
+        let nearest = null;
+        shelves.forEach(shelf => {
+          const distance = Math.hypot(player.x - shelf.x, player.y - (shelf.y + 44));
+          if (distance < 76 && (!nearest || distance < nearest.distance)) {
+            nearest = { type: "shelf", shelf, distance };
+          }
+        });
+        return nearest;
+      }
+
+      function drawActionPrompt() {
+        nearbyAction = phase === "open" ? nearestAction() : null;
+        if (!nearbyAction) return;
+        const x = player.x, y = player.y - 44;
+        roundedRect(x - 31, y - 13, 62, 23, 8, "#fff8dc", "#c5a85c");
+        ctx.fillStyle = "#354635";
+        ctx.textAlign = "center";
+        ctx.font = "800 11px system-ui";
+        ctx.fillText("E · ACTION", x, y + 2);
+      }
+
+      function intersectsObstacle(x, y) {
+        return obstacles.some(rect =>
+          x + player.radius > rect.x && x - player.radius < rect.x + rect.w &&
+          y + player.radius > rect.y && y - player.radius < rect.y + rect.h
+        );
+      }
+
+      function movePlayer(delta) {
+        if (phase !== "open") return;
+        let dx = 0, dy = 0;
+        if (keys.has("ArrowLeft") || keys.has("a") || keys.has("q") || keys.has("left")) dx--;
+        if (keys.has("ArrowRight") || keys.has("d") || keys.has("right")) dx++;
+        if (keys.has("ArrowUp") || keys.has("w") || keys.has("z") || keys.has("up")) dy--;
+        if (keys.has("ArrowDown") || keys.has("s") || keys.has("down")) dy++;
+        if (!dx && !dy) return;
+        const magnitude = Math.hypot(dx, dy);
+        dx = dx / magnitude * player.speed * delta;
+        dy = dy / magnitude * player.speed * delta;
+        const nextX = Math.max(42, Math.min(858, player.x + dx));
+        if (!intersectsObstacle(nextX, player.y)) player.x = nextX;
+        const nextY = Math.max(45, Math.min(525, player.y + dy));
+        if (!intersectsObstacle(player.x, nextY)) player.y = nextY;
+      }
+
+      function startCustomer() {
+        const shelf = shelves[Math.floor(Math.random() * shelves.length)];
+        customers.push({
+          x: 455, y: 521, targetX: shelf.x, targetY: shelf.y + 50,
+          shelfId: shelf.id, state: "toShelf", color: ["#cd7656", "#7396b5", "#b28c59", "#8c78a7"][Math.floor(Math.random() * 4)],
+          waitingSince: 0
         });
       }
 
-      function renderReport() {
-        if (!lastReport) return;
-        const { shoppers, unitsSold, salesTotal, grossMargin, net, sales } = lastReport;
-        const chips = sales.length
-          ? sales.map(item => `<span class="report-chip">${item.icon} ${item.name} : ${item.sold} vendu(s)</span>`).join("")
-          : `<span class="report-chip">Aucun produit vendu</span>`;
-        reportEl.innerHTML = `
-          <h2>Bilan du jour ${day}</h2>
-          <p class="report-summary">${shoppers} clients sont passés. ${unitsSold} article(s) vendu(s), pour un chiffre d’affaires de ${money(salesTotal)}. Charges quotidiennes : ${money(dailyCosts)}.</p>
-          <div class="report-list">${chips}</div>
-          <div class="report-footer">
-            <span class="net ${net < 0 ? "negative" : ""}">Résultat du jour : ${money(net)} <span style="font-weight:500">(marge ${money(grossMargin)} − charges)</span></span>
-            ${phase === "report" ? '<button class="continue" type="button">Préparer le jour suivant</button>' : ""}
-          </div>
-          ${phase === "finished" ? '<p class="end-state visible">La partie est terminée. Tu peux recommencer une nouvelle semaine.</p>' : ""}`;
-        reportEl.classList.add("visible");
-        const continueButton = reportEl.querySelector(".continue");
-        if (continueButton) continueButton.addEventListener("click", nextDay);
+      function routeCustomerToTill(customer) {
+        customer.state = "toTill";
+        customer.targetX = 773;
+        customer.targetY = 169 + customers.filter(item => item.state === "atTill").length * 27;
       }
 
-      document.querySelector("#close-day").addEventListener("click", () => {
-        if (phase === "shopping") openStore();
-        else if (phase === "report") nextDay();
+      function takeProduct(customer, shelf) {
+        if (shelf.stock <= 0) {
+          customer.state = "waitingStock";
+          customer.waitingSince = performance.now();
+          customer.targetX = null;
+          customer.targetY = null;
+          return;
+        }
+        shelf.stock--;
+        customer.state = "toTill";
+        routeCustomerToTill(customer);
+      }
+
+      function arrive(customer) {
+        if (customer.state === "toShelf") {
+          const shelf = shelves[customer.shelfId];
+          takeProduct(customer, shelf);
+        } else if (customer.state === "toTill") {
+          customer.state = "atTill";
+          customer.targetX = null;
+          customer.targetY = null;
+        } else if (customer.state === "leaving") {
+          customers = customers.filter(item => item !== customer);
+        }
+      }
+
+      function updateCustomers(delta, now) {
+        if (phase !== "open") return;
+        if (now >= lastSpawn && customers.length < 4) {
+          startCustomer();
+          lastSpawn = now + 6500 + Math.random() * 3500;
+        }
+        [...customers].forEach(customer => {
+          if (customer.state === "waitingStock") {
+            if (now - customer.waitingSince > 18000) {
+              customer.state = "leaving";
+              customer.targetX = 455;
+              customer.targetY = 521;
+            }
+            return;
+          }
+          if (!Number.isFinite(customer.targetX) || !Number.isFinite(customer.targetY)) return;
+          const dx = customer.targetX - customer.x;
+          const dy = customer.targetY - customer.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 3) {
+            arrive(customer);
+            return;
+          }
+          const speed = customer.state === "leaving" ? 115 : 95;
+          customer.x += dx / distance * Math.min(distance, speed * delta);
+          customer.y += dy / distance * Math.min(distance, speed * delta);
+        });
+      }
+
+      function interact() {
+        if (phase !== "open") return;
+        const now = performance.now();
+        if (now - lastInteraction < 240) return;
+        lastInteraction = now;
+        const action = nearestAction();
+        if (!action) {
+          setStatus("Approche-toi d’un rayon ou de la caisse pour agir.");
+          return;
+        }
+        if (action.type === "shelf") {
+          const shelf = action.shelf;
+          const quantity = 5;
+          const cost = quantity * shelf.cost;
+          if (cash < cost) {
+            setStatus(`Pas assez d’argent pour réapprovisionner ${shelf.name} : il faut ${money(cost)}.`);
+            return;
+          }
+          cash -= cost;
+          shelf.stock += quantity;
+          const waiting = customers.filter(customer => customer.shelfId === shelf.id && customer.state === "waitingStock");
+          waiting.forEach(customer => takeProduct(customer, shelf));
+          setStatus(`${shelf.name} réapprovisionné : +${quantity} unités pour ${money(cost)}.`);
+          updateHud();
+          return;
+        }
+
+        const customer = customers.find(item => item.state === "atTill");
+        if (!customer) {
+          setStatus("La caisse est prête. Attends qu’un client arrive pour encaisser.");
+          return;
+        }
+        const shelf = shelves[customer.shelfId];
+        cash += shelf.price;
+        totalProfit += shelf.price - shelf.cost;
+        dailySales += shelf.price;
+        dailyServed++;
+        served++;
+        customer.state = "leaving";
+        customer.targetX = 455;
+        customer.targetY = 521;
+        setStatus(`Vente encaissée : ${shelf.name} pour ${money(shelf.price)}. Un client de plus servi !`);
+        updateHud();
+      }
+
+      function endDay() {
+        if (phase === "open") {
+          const dailyExpense = 2500;
+          cash -= dailyExpense;
+          totalProfit -= dailyExpense;
+          phase = cash <= 0 ? "lost" : day === 7 ? "won" : "closed";
+          customers = [];
+          const message = phase === "lost"
+            ? `Trésorerie épuisée après les charges de ${money(dailyExpense)}. Il te reste ${money(cash)}. Recommence pour tenter une nouvelle semaine.`
+            : `Jour ${day} terminé : ${dailyServed} client(s) servi(s), ${money(dailySales)} de ventes et ${money(dailyExpense)} de charges.`;
+          setStatus(message);
+          reportEl.textContent = phase === "won"
+            ? `Bravo ! Tu as tenu toute la semaine et servi ${served} clients. Résultat final : ${money(totalProfit)}.`
+            : phase === "lost" ? message : `Bilan du jour ${day} — ${dailyServed} client(s) servi(s) · Ventes : ${money(dailySales)} · Charges : ${money(dailyExpense)}.`;
+          reportEl.classList.add("visible");
+        } else if (phase === "closed") {
+          day++;
+          dailySales = 0;
+          dailyServed = 0;
+          phase = "open";
+          lastSpawn = performance.now() + 1800;
+          reportEl.classList.remove("visible");
+          setStatus(`Jour ${day} : c’est reparti ! Surveille les rayons et encaisse les clients à la caisse.`);
+        }
+        updateHud();
+      }
+
+      function frame(now) {
+        const delta = Math.min(0.04, (now - (lastTime || now)) / 1000);
+        lastTime = now;
+        movePlayer(delta);
+        updateCustomers(delta, now);
+        drawStore();
+        requestAnimationFrame(frame);
+      }
+
+      document.addEventListener("keydown", event => {
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(key)) event.preventDefault();
+        keys.add(key);
+        if (key === "e" && !event.repeat) interact();
       });
+      document.addEventListener("keyup", event => {
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        keys.delete(key);
+      });
+      window.addEventListener("blur", () => keys.clear());
+
+      document.querySelectorAll(".move").forEach(button => {
+        const direction = button.dataset.direction;
+        button.addEventListener("pointerdown", event => {
+          event.preventDefault();
+          keys.add(direction);
+          button.setPointerCapture(event.pointerId);
+        });
+        const release = () => keys.delete(direction);
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      });
+      document.querySelector("#touch-action").addEventListener("click", interact);
+      dayButton.addEventListener("click", endDay);
       document.querySelector("#reset").addEventListener("click", resetGame);
       resetGame();
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
