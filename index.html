@@ -292,6 +292,7 @@
       const player = { x: 455, y: 493, radius: 13, speed: 220 };
       let cash, day, served, totalProfit, dailySales, dailyServed, customers, phase, health;
       let lastTime = 0, lastSpawn = 0, toastTimer = 0, lastInteraction = 0, nextDamageAt = 0, nextAttackAt = 0, hitUntil = 0;
+      let impactEffects = [];
       let nearbyAction = null;
 
       const money = cents => (cents / 100).toLocaleString("fr-FR", {
@@ -336,6 +337,7 @@
         nextDamageAt = 0;
         nextAttackAt = 0;
         hitUntil = 0;
+        impactEffects = [];
         customers = [];
         phase = "open";
         lastSpawn = performance.now() + 1800;
@@ -383,6 +385,7 @@
         drawEntrance();
         customers.forEach(drawCustomer);
         drawPlayer();
+        drawImpacts(performance.now());
         drawActionPrompt();
       }
 
@@ -511,6 +514,33 @@
         }
       }
 
+      function spawnImpact(x, y, now) {
+        const droplets = Array.from({ length: 7 }, () => ({
+          angle: Math.random() * Math.PI * 2,
+          speed: 18 + Math.random() * 28,
+          radius: 2 + Math.random() * 2.5
+        }));
+        impactEffects.push({ x, y, startedAt: now, duration: 360, droplets });
+      }
+
+      function drawImpacts(now) {
+        impactEffects = impactEffects.filter(effect => now - effect.startedAt < effect.duration);
+        impactEffects.forEach(effect => {
+          const elapsed = (now - effect.startedAt) / 1000;
+          const opacity = 1 - (now - effect.startedAt) / effect.duration;
+          ctx.globalAlpha = opacity;
+          ctx.fillStyle = "#cf3f38";
+          effect.droplets.forEach(droplet => {
+            const x = effect.x + Math.cos(droplet.angle) * droplet.speed * elapsed;
+            const y = effect.y + Math.sin(droplet.angle) * droplet.speed * elapsed;
+            ctx.beginPath();
+            ctx.arc(x, y, droplet.radius, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+        ctx.globalAlpha = 1;
+      }
+
       function nearestAction() {
         const tillDistance = Math.hypot(player.x - 772, player.y - 163);
         if (tillDistance < 78) return { type: "till", distance: tillDistance };
@@ -631,6 +661,7 @@
                 nextDamageAt = now + 1100;
                 customer.nextAttackAt = now + 1100;
                 hitUntil = now + 300;
+                spawnImpact(player.x, player.y - 5, now);
                 if (health <= 0) {
                   health = 0;
                   phase = "lost";
@@ -680,6 +711,7 @@
           nextAttackAt = now + 450;
           angryCustomer.customer.health--;
           angryCustomer.customer.hitUntil = now + 250;
+          spawnImpact(angryCustomer.customer.x, angryCustomer.customer.y - 5, now);
           if (angryCustomer.customer.health <= 0) {
             customers = customers.filter(customer => customer !== angryCustomer.customer);
             setStatus("Tu as mis le client K.-O. Le combat est terminé !");
