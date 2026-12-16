@@ -240,7 +240,7 @@
     </section>
 
     <div class="game-frame">
-      <canvas id="game" width="900" height="560" aria-label="Vue du magasin. Déplace-toi avec les flèches ou ZQSD, appuie sur E près d’un rayon ou de la caisse, ou repousse un client en colère."></canvas>
+      <canvas id="game" width="900" height="560" aria-label="Vue du magasin. Déplace-toi avec les flèches ou ZQSD, appuie sur E près d’un rayon, de la caisse ou d’un client en colère pour le frapper."></canvas>
     </div>
 
     <div class="below">
@@ -257,7 +257,8 @@
     <div class="instructions">
       <span><strong>Flèches / ZQSD</strong> : déplacer le personnage</span>
       <span><strong>E</strong> : réapprovisionner un rayon ou encaisser un client</span>
-      <span><strong>Après 5 secondes</strong> sans service, un client se fâche : esquive ou repousse-le avec E</span>
+      <span><strong>Après 5 secondes</strong> sans service, un client se fâche et attaque : esquive ou défends-toi avec E</span>
+      <span><strong>E près d’un client en colère</strong> : lui retirer 1 PV (3 PV par client)</span>
       <span><strong>Mobile</strong> : utilise les boutons de déplacement</span>
     </div>
     <div class="report" id="report" aria-live="polite"></div>
@@ -290,7 +291,7 @@
       const keys = new Set();
       const player = { x: 455, y: 493, radius: 13, speed: 220 };
       let cash, day, served, totalProfit, dailySales, dailyServed, customers, phase, health;
-      let lastTime = 0, lastSpawn = 0, toastTimer = 0, lastInteraction = 0, nextDamageAt = 0, hitUntil = 0;
+      let lastTime = 0, lastSpawn = 0, toastTimer = 0, lastInteraction = 0, nextDamageAt = 0, nextAttackAt = 0, hitUntil = 0;
       let nearbyAction = null;
 
       const money = cents => (cents / 100).toLocaleString("fr-FR", {
@@ -333,6 +334,7 @@
         dailyServed = 0;
         health = 3;
         nextDamageAt = 0;
+        nextAttackAt = 0;
         hitUntil = 0;
         customers = [];
         phase = "open";
@@ -489,7 +491,7 @@
         ctx.restore();
 
         if (customer.state === "waitingStock" || customer.state === "atTill" || customer.state === "angry") {
-          const label = customer.state === "angry" ? "En colère !" :
+          const label = customer.state === "angry" ? `En colère · PV ${customer.health}` :
             customer.state === "atTill"
               ? `À encaisser · ${Math.max(0, 5 - Math.floor((performance.now() - customer.waitingSince) / 1000))}s`
               : "Rupture !";
@@ -500,6 +502,12 @@
           ctx.fillStyle = angry ? "#a5362e" : "#34493a";
           ctx.textAlign = "center";
           ctx.fillText(label, customer.x, customer.y - 26);
+        }
+        if (customer.hitUntil > performance.now()) {
+          ctx.fillStyle = "#a5362e";
+          ctx.textAlign = "center";
+          ctx.font = "800 11px system-ui";
+          ctx.fillText("-1 PV", customer.x, customer.y - 48);
         }
       }
 
@@ -556,7 +564,7 @@
         customers.push({
           x: 455, y: 521, targetX: shelf.x, targetY: shelf.y + 50,
           shelfId: shelf.id, state: "toShelf", color: ["#cd7656", "#7396b5", "#b28c59", "#8c78a7"][Math.floor(Math.random() * 4)],
-          waitingSince: 0
+          waitingSince: 0, health: 3
         });
       }
 
@@ -598,7 +606,7 @@
         customer.targetX = player.x;
         customer.targetY = player.y;
         customer.nextAttackAt = now + 900;
-        setStatus("Un client s’impatiente et passe à l’attaque ! Déplace-toi pour esquiver ou approche-toi et appuie sur E pour le repousser.");
+        setStatus("Un client s’impatiente et passe à l’attaque ! Déplace-toi pour esquiver ou approche-toi et appuie sur E pour te défendre.");
       }
 
       function updateCustomers(delta, now) {
@@ -668,8 +676,16 @@
           .filter(item => item.distance < 58)
           .sort((a, b) => a.distance - b.distance)[0];
         if (angryCustomer) {
-          customers = customers.filter(customer => customer !== angryCustomer.customer);
-          setStatus("Tu as repoussé le client et mis fin au combat.");
+          if (now < nextAttackAt) return;
+          nextAttackAt = now + 450;
+          angryCustomer.customer.health--;
+          angryCustomer.customer.hitUntil = now + 250;
+          if (angryCustomer.customer.health <= 0) {
+            customers = customers.filter(customer => customer !== angryCustomer.customer);
+            setStatus("Tu as mis le client K.-O. Le combat est terminé !");
+          } else {
+            setStatus(`Bien joué ! Le client a perdu 1 PV; il lui en reste ${angryCustomer.customer.health}.`);
+          }
           return;
         }
         const action = nearestAction();
