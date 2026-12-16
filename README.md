@@ -1,14 +1,12 @@
-# Ma petite épicerie
+# Le petit magasin
 
-Un jeu de simulation en HTML, CSS et JavaScript, sans dépendance externe.
+Jeu de gestion en HTML, CSS et JavaScript, sans dépendance externe. Le joueur contrôle un personnage qui se déplace dans son épicerie.
 
-## Jouer
+## Commandes
 
-Ouvre `index.html` dans un navigateur. Chaque partie dure une semaine de jeu :
+- Flèches ou ZQSD pour se déplacer; sur mobile, utiliser les boutons à l’écran.
+- Appuyer sur E près d’un rayon pour commander cinq unités.
+- Appuyer sur E près de la caisse pour encaisser un client.
+- Terminer la journée avec le bouton en haut de l’écran.
 
-- Réapprovisionne les rayons en achetant du stock.
-- Ajuste le prix de vente de chaque produit.
-- Ouvre le magasin pour accueillir les clients et consulter le bilan.
-- Gère ta trésorerie et couvre les charges quotidiennes de 25 €.
-
-Les clients achètent davantage les produits proposés à un prix raisonnable. La partie se termine après sept jours ou si la trésorerie est épuisée.
+Les clients choisissent un produit, se servent au rayon puis attendent à la caisse. Les commandes et les charges quotidiennes sont déduites de la trésorerie.
