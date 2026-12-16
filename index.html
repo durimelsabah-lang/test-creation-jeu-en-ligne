@@ -77,7 +77,7 @@
 
     .hud {
       display: grid;
-      grid-template-columns: repeat(4, 1fr) auto;
+      grid-template-columns: repeat(5, 1fr) auto;
       gap: 9px;
       margin-bottom: 11px;
     }
@@ -235,11 +235,12 @@
       <div class="metric cash"><span>Trésorerie</span><strong id="cash">250,00 €</strong></div>
       <div class="metric"><span>Clients servis</span><strong id="served">0</strong></div>
       <div class="metric"><span>Résultat</span><strong id="profit">0,00 €</strong></div>
+      <div class="metric"><span>Points de vie</span><strong id="health" aria-label="3 sur 3">❤️❤️❤️</strong></div>
       <button class="day-button" id="day-action" type="button">Terminer la journée</button>
     </section>
 
     <div class="game-frame">
-      <canvas id="game" width="900" height="560" aria-label="Vue du magasin. Déplace-toi avec les flèches ou ZQSD et appuie sur E près d’un rayon ou de la caisse."></canvas>
+      <canvas id="game" width="900" height="560" aria-label="Vue du magasin. Déplace-toi avec les flèches ou ZQSD, appuie sur E près d’un rayon ou de la caisse, ou repousse un client en colère."></canvas>
     </div>
 
     <div class="below">
@@ -256,6 +257,7 @@
     <div class="instructions">
       <span><strong>Flèches / ZQSD</strong> : déplacer le personnage</span>
       <span><strong>E</strong> : réapprovisionner un rayon ou encaisser un client</span>
+      <span><strong>Après 5 secondes</strong> sans service, un client se fâche : esquive ou repousse-le avec E</span>
       <span><strong>Mobile</strong> : utilise les boutons de déplacement</span>
     </div>
     <div class="report" id="report" aria-live="polite"></div>
@@ -287,8 +289,8 @@
       ];
       const keys = new Set();
       const player = { x: 455, y: 493, radius: 13, speed: 220 };
-      let cash, day, served, totalProfit, dailySales, dailyServed, customers, phase;
-      let lastTime = 0, lastSpawn = 0, toastTimer = 0, lastInteraction = 0;
+      let cash, day, served, totalProfit, dailySales, dailyServed, customers, phase, health;
+      let lastTime = 0, lastSpawn = 0, toastTimer = 0, lastInteraction = 0, nextDamageAt = 0, hitUntil = 0;
       let nearbyAction = null;
 
       const money = cents => (cents / 100).toLocaleString("fr-FR", {
@@ -307,6 +309,9 @@
         document.querySelector("#day").textContent = `${day} / 7`;
         document.querySelector("#cash").textContent = money(cash);
         document.querySelector("#served").textContent = String(served);
+        const healthEl = document.querySelector("#health");
+        healthEl.textContent = `${"❤️".repeat(health)}${"♡".repeat(3 - health)}`;
+        healthEl.setAttribute("aria-label", `${health} sur 3 points de vie`);
         const profitEl = document.querySelector("#profit");
         profitEl.textContent = money(totalProfit);
         profitEl.classList.toggle("negative", totalProfit < 0);
@@ -326,12 +331,15 @@
         totalProfit = 0;
         dailySales = 0;
         dailyServed = 0;
+        health = 3;
+        nextDamageAt = 0;
+        hitUntil = 0;
         customers = [];
         phase = "open";
         lastSpawn = performance.now() + 1800;
         reportEl.classList.remove("visible");
         reportEl.textContent = "";
-        setStatus("Bienvenue ! Approche-toi d’un rayon et appuie sur E pour commander 5 produits.");
+        setStatus("Bienvenue ! Approche-toi d’un rayon et appuie sur E pour commander 5 produits. Sers les clients en moins de 5 secondes : ils peuvent se fâcher et attaquer !");
         updateHud();
       }
 
@@ -449,6 +457,13 @@
         ctx.beginPath();
         ctx.arc(3, -9, 1.5, 0, Math.PI * 2);
         ctx.fill();
+        if (performance.now() < hitUntil) {
+          ctx.strokeStyle = "#c4473e";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 19, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -473,12 +488,16 @@
         ctx.fill();
         ctx.restore();
 
-        if (customer.state === "waitingStock" || customer.state === "atTill") {
-          const label = customer.state === "atTill" ? "À encaisser" : "Rupture !";
+        if (customer.state === "waitingStock" || customer.state === "atTill" || customer.state === "angry") {
+          const label = customer.state === "angry" ? "En colère !" :
+            customer.state === "atTill"
+              ? `À encaisser · ${Math.max(0, 5 - Math.floor((performance.now() - customer.waitingSince) / 1000))}s`
+              : "Rupture !";
           ctx.font = "700 10px system-ui";
           const width = ctx.measureText(label).width + 14;
-          roundedRect(customer.x - width / 2, customer.y - 39, width, 19, 7, "#fffaf0", "#d9cdb7");
-          ctx.fillStyle = "#34493a";
+          const angry = customer.state === "angry";
+          roundedRect(customer.x - width / 2, customer.y - 39, width, 19, 7, angry ? "#ffe0d8" : "#fffaf0", angry ? "#c4473e" : "#d9cdb7");
+          ctx.fillStyle = angry ? "#a5362e" : "#34493a";
           ctx.textAlign = "center";
           ctx.fillText(label, customer.x, customer.y - 26);
         }
@@ -547,10 +566,10 @@
         customer.targetY = 169 + customers.filter(item => item.state === "atTill").length * 27;
       }
 
-      function takeProduct(customer, shelf) {
+      function takeProduct(customer, shelf, now = performance.now()) {
         if (shelf.stock <= 0) {
           customer.state = "waitingStock";
-          customer.waitingSince = performance.now();
+          customer.waitingSince = now;
           customer.targetX = null;
           customer.targetY = null;
           return;
@@ -560,17 +579,26 @@
         routeCustomerToTill(customer);
       }
 
-      function arrive(customer) {
+      function arrive(customer, now) {
         if (customer.state === "toShelf") {
           const shelf = shelves[customer.shelfId];
-          takeProduct(customer, shelf);
+          takeProduct(customer, shelf, now);
         } else if (customer.state === "toTill") {
           customer.state = "atTill";
+          customer.waitingSince = now;
           customer.targetX = null;
           customer.targetY = null;
         } else if (customer.state === "leaving") {
           customers = customers.filter(item => item !== customer);
         }
+      }
+
+      function makeAngry(customer, now) {
+        customer.state = "angry";
+        customer.targetX = player.x;
+        customer.targetY = player.y;
+        customer.nextAttackAt = now + 900;
+        setStatus("Un client s’impatiente et passe à l’attaque ! Déplace-toi pour esquiver ou approche-toi et appuie sur E pour le repousser.");
       }
 
       function updateCustomers(delta, now) {
@@ -580,23 +608,50 @@
           lastSpawn = now + 6500 + Math.random() * 3500;
         }
         [...customers].forEach(customer => {
-          if (customer.state === "waitingStock") {
-            if (now - customer.waitingSince > 18000) {
-              customer.state = "leaving";
-              customer.targetX = 455;
-              customer.targetY = 521;
+          if (phase !== "open") return;
+          if (customer.state === "waitingStock" || customer.state === "atTill") {
+            if (now - customer.waitingSince >= 5000) makeAngry(customer, now);
+            else return;
+          }
+          if (customer.state === "angry") {
+            const dx = player.x - customer.x;
+            const dy = player.y - customer.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance <= 38) {
+              if (now >= customer.nextAttackAt && now >= nextDamageAt) {
+                health--;
+                nextDamageAt = now + 1100;
+                customer.nextAttackAt = now + 1100;
+                hitUntil = now + 300;
+                if (health <= 0) {
+                  health = 0;
+                  phase = "lost";
+                  customers = [];
+                  setStatus("Tu n’as plus de points de vie. La partie est terminée !");
+                  reportEl.textContent = `Fin de partie : un client t’a mis K.-O. après ${served} client(s) servi(s). Recommence pour réessayer.`;
+                  reportEl.classList.add("visible");
+                  updateHud();
+                  return;
+                }
+                setStatus(`Aïe ! Le client t’a touché. Il te reste ${health} point(s) de vie.`);
+                updateHud();
+              }
+              customer.targetX = null;
+              customer.targetY = null;
+              return;
             }
-            return;
+            customer.targetX = player.x;
+            customer.targetY = player.y;
           }
           if (!Number.isFinite(customer.targetX) || !Number.isFinite(customer.targetY)) return;
           const dx = customer.targetX - customer.x;
           const dy = customer.targetY - customer.y;
           const distance = Math.hypot(dx, dy);
           if (distance < 3) {
-            arrive(customer);
+            arrive(customer, now);
             return;
           }
-          const speed = customer.state === "leaving" ? 115 : 95;
+          const speed = customer.state === "leaving" ? 115 : customer.state === "angry" ? 145 : 95;
           customer.x += dx / distance * Math.min(distance, speed * delta);
           customer.y += dy / distance * Math.min(distance, speed * delta);
         });
@@ -607,6 +662,16 @@
         const now = performance.now();
         if (now - lastInteraction < 240) return;
         lastInteraction = now;
+        const angryCustomer = customers
+          .filter(customer => customer.state === "angry")
+          .map(customer => ({ customer, distance: Math.hypot(player.x - customer.x, player.y - customer.y) }))
+          .filter(item => item.distance < 58)
+          .sort((a, b) => a.distance - b.distance)[0];
+        if (angryCustomer) {
+          customers = customers.filter(customer => customer !== angryCustomer.customer);
+          setStatus("Tu as repoussé le client et mis fin au combat.");
+          return;
+        }
         const action = nearestAction();
         if (!action) {
           setStatus("Approche-toi d’un rayon ou de la caisse pour agir.");
@@ -623,7 +688,7 @@
           cash -= cost;
           shelf.stock += quantity;
           const waiting = customers.filter(customer => customer.shelfId === shelf.id && customer.state === "waitingStock");
-          waiting.forEach(customer => takeProduct(customer, shelf));
+          waiting.forEach(customer => takeProduct(customer, shelf, now));
           setStatus(`${shelf.name} réapprovisionné : +${quantity} unités pour ${money(cost)}.`);
           updateHud();
           return;
@@ -649,6 +714,10 @@
 
       function endDay() {
         if (phase === "open") {
+          if (customers.some(customer => customer.state === "angry")) {
+            setStatus("Mets fin au combat avant de terminer la journée.");
+            return;
+          }
           const dailyExpense = 2500;
           cash -= dailyExpense;
           totalProfit -= dailyExpense;
